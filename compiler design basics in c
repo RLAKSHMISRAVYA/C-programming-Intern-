@@ -1,0 +1,82 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <ctype.h>
+#include <string.h>
+
+#define MAX_LEN 100
+
+// List of C keywords
+const char *keywords[] = {
+    "int", "float", "if", "else", "while", "for", "return", "void", "char", "double", "do", "switch", "case", "break",
+    "continue", "default", "const", "static", "struct", "typedef", "union", "unsigned", "long", "short", "signed", "goto"
+};
+
+// List of operators
+const char operators[] = "+-*/=<>!&|";
+
+// Function to check if a string is a keyword
+int isKeyword(char *word) {
+    for (int i = 0; i < sizeof(keywords) / sizeof(keywords[0]); i++) {
+        if (strcmp(word, keywords[i]) == 0)
+            return 1;
+    }
+    return 0;
+}
+
+// Function to check if a character is an operator
+int isOperator(char ch) {
+    for (int i = 0; i < strlen(operators); i++) {
+        if (ch == operators[i])
+            return 1;
+    }
+    return 0;
+}
+
+// Function to perform lexical analysis
+void lexicalAnalyzer(char *filename) {
+    FILE *file = fopen(filename, "r");
+    if (file == NULL) {
+        printf("Error opening file!\n");
+        return;
+    }
+
+    char ch, buffer[MAX_LEN];
+    int i = 0;
+
+    printf("Tokens identified:\n");
+    
+    while ((ch = fgetc(file)) != EOF) {
+        // Identify operators
+        if (isOperator(ch)) {
+            printf("Operator: %c\n", ch);
+        }
+        // Identify identifiers and keywords
+        else if (isalnum(ch) || ch == '_') {
+            buffer[i++] = ch;
+        }
+        // When a non-alphanumeric character is encountered, process collected characters
+        else if (i > 0) {
+            buffer[i] = '\0';
+            i = 0;
+
+            if (isKeyword(buffer)) {
+                printf("Keyword: %s\n", buffer);
+            } else {
+                printf("Identifier: %s\n", buffer);
+            }
+        }
+    }
+
+    fclose(file);
+}
+
+int main() {
+    char filename[MAX_LEN];
+
+    printf("Enter the filename: ");
+    scanf("%s", filename);
+
+    lexicalAnalyzer(filename);
+
+    return 0;
+}
